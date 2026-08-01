@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Dashboard' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="section-heading">Welcome back, {{ session.get('full_name','Admin') }} 👋</div>
+                    <div class="section-subheading">Here's what's happening with attendance today.</div>
+                </div>
+                <button class="btn btn-gradient" onclick="window.location.href='/attendance'">
+                    <i class="fa-solid fa-clipboard-check me-2"></i>Mark Attendance
+                </button>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="row g-3 mb-2" id="kpiRow">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-primary"><i class="fa-solid fa-user-graduate"></i></div>
+                        <p class="stat-value" id="kpiTotalStudents">0</p>
+                        <p class="stat-label">Total Students</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-success"><i class="fa-solid fa-user-check"></i></div>
+                        <p class="stat-value" id="kpiPresent">0</p>
+                        <p class="stat-label">Today's Present</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-danger"><i class="fa-solid fa-user-xmark"></i></div>
+                        <p class="stat-value" id="kpiAbsent">0</p>
+                        <p class="stat-label">Today's Absent</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-info"><i class="fa-solid fa-percent"></i></div>
+                        <p class="stat-value"><span id="kpiPct">0</span>%</p>
+                        <p class="stat-label">Attendance %</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-warning"><i class="fa-solid fa-user-clock"></i></div>
+                        <p class="stat-value" id="kpiLate">0</p>
+                        <p class="stat-label">Late Students</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-grad-purple"><i class="fa-solid fa-calendar-check"></i></div>
+                        <p class="stat-value"><span id="kpiMonthPct">0</span>%</p>
+                        <p class="stat-label">This Month</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW 1 -->
+            <div class="row g-3 mt-1">
+                <div class="col-lg-8">
+                    <div class="content-card">
+                        <div class="card-title-row">
+                            <h5><i class="fa-solid fa-chart-line text-primary me-2"></i>Daily Attendance Trend</h5>
+                            <span class="text-secondary" style="font-size:12px;">Last 14 days</span>
+                        </div>
+                        <canvas id="dailyChart" height="90"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-chart-pie text-primary me-2"></i>Today's Status</h5></div>
+                        <canvas id="statusPie" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW 2 -->
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-chart-column text-primary me-2"></i>Weekly</h5></div>
+                        <canvas id="weeklyChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-calendar-days text-primary me-2"></i>Monthly</h5></div>
+                        <canvas id="monthlyChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-building-columns text-primary me-2"></i>By Department</h5></div>
+                        <canvas id="deptChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM ROW: CALENDAR + ACTIVITY -->
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-calendar text-primary me-2"></i>Calendar</h5></div>
+                        <div class="mini-calendar" id="miniCalendar"></div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Recent Activity</h5></div>
+                        <div id="activityList" style="max-height:280px; overflow-y:auto;">
+                            <div class="skeleton" style="height:40px; margin-bottom:10px;"></div>
+                            <div class="skeleton" style="height:40px; margin-bottom:10px;"></div>
+                            <div class="skeleton" style="height:40px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

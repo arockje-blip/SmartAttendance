@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<div class="theme-toggle-fab" id="themeToggle" title="Toggle theme">
+    <i class="fa-solid fa-moon"></i>
+</div>
+
+<div class="login-wrapper" id="loginWrapper">
+    <div id="particles"></div>
+
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <div class="login-logo"><i class="fa-solid fa-user-check"></i></div>
+            <h3 class="fw-bold mb-0">Smart Attendance</h3>
+            <p class="mb-0" style="opacity:0.75; font-size:13.5px;">Sign in to manage your institute</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="mb-3 input-icon-wrap">
+                <i class="fa-solid fa-user icon-left"></i>
+                <input type="text" class="form-control" id="username" placeholder="Username" required autofocus>
+            </div>
+            <div class="mb-3 input-icon-wrap">
+                <i class="fa-solid fa-lock icon-left"></i>
+                <input type="password" class="form-control" id="password" placeholder="Password" required>
+                <i class="fa-solid fa-eye" id="togglePw" style="position:absolute; right:16px; top:50%; transform:translateY(-50%); cursor:pointer; color:rgba(255,255,255,0.7);"></i>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4" style="font-size:13px;">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+                <a href="#" class="text-white text-decoration-underline" data-bs-toggle="modal" data-bs-target="#forgotModal">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-login w-100">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-4" style="font-size:12px; opacity:0.6;">
+            Demo credentials: <strong>admin / admin123</strong> or <strong>teacher / teacher123</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px; border:none;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Reset Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary" style="font-size:13.5px;">Enter your registered email and we'll send you a password reset link.</p>
+        <input type="email" class="form-control mb-3" placeholder="you@institute.edu">
+        <button class="btn btn-gradient w-100" onclick="sendResetLink()">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+
+<script>
+// ---------- Animated background particles ----------
+const particlesContainer = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    const size = Math.random() * 8 + 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (Math.random() * 12 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    particlesContainer.appendChild(p);
+}
+
+// ---------- Theme toggle ----------
+const themeToggle = document.getElementById('themeToggle');
+const htmlEl = document.documentElement;
+const savedTheme = localStorage.getItem('theme') || 'light';
+htmlEl.setAttribute('data-theme', savedTheme);
+updateThemeIcon(savedTheme);
+
+themeToggle.addEventListener('click', () => {
+    const current = htmlEl.getAttribute('data-theme');
+    const next = current === 'light' ? 'dark' : 'light';
+    htmlEl.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    updateThemeIcon(next);
+});
+
+function updateThemeIcon(theme) {
+    themeToggle.innerHTML = theme === 'light' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+}
+
+// ---------- Password visibility toggle ----------
+document.getElementById('togglePw').addEventListener('click', function() {
+    const pw = document.getElementById('password');
+    const isPw = pw.type === 'password';
+    pw.type = isPw ? 'text' : 'password';
+    this.classList.toggle('fa-eye');
+    this.classList.toggle('fa-eye-slash');
+});
+
+// ---------- Login submit via AJAX ----------
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const btn = this.querySelector('button[type="submit"]');
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+    btn.disabled = true;
+
+    fetch('/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username, password})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                icon: 'success', title: 'Welcome back!', showConfirmButton: false, timer: 1000,
+                background: 'var(--bg-surface)', color: 'var(--text-primary)'
+            }).then(() => window.location.href = data.redirect);
+        } else {
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+            Swal.fire({icon: 'error', title: 'Login Failed', text: data.message, confirmButtonColor: '#4361ee'});
+        }
+    })
+    .catch(() => {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        Swal.fire({icon: 'error', title: 'Error', text: 'Something went wrong. Please try again.'});
+    });
+});
+
+function sendResetLink() {
+    bootstrap.Modal.getInstance(document.getElementById('forgotModal')).hide();
+    Swal.fire({icon: 'info', title: 'Demo Mode', text: 'Password reset is a UI preview in this demo build.', confirmButtonColor: '#4361ee'});
+}
+</script>
+</body>
+</html>

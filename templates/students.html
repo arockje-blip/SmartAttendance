@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Students' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="section-heading">Student Management</div>
+                    <div class="section-subheading">Add, edit, search, and manage student records.</div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <input type="file" id="importFile" accept=".csv,.xlsx,.xls" hidden>
+                    <button class="btn btn-outline-secondary" onclick="document.getElementById('importFile').click()">
+                        <i class="fa-solid fa-file-import me-2"></i>Import
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-file-export me-2"></i>Export
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/api/students/export/csv"><i class="fa-solid fa-file-csv me-2"></i>CSV</a></li>
+                            <li><a class="dropdown-item" href="/api/students/export/excel"><i class="fa-solid fa-file-excel me-2"></i>Excel</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#studentModal" onclick="openAddModal()">
+                        <i class="fa-solid fa-plus me-2"></i>Add Student
+                    </button>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="content-card">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search by name, ID, roll number...">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="filterDept"><option value="all">All Departments</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="filterYear"><option value="all">All Years</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="filterSection"><option value="all">All Sections</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-secondary w-100" onclick="loadStudents()"><i class="fa-solid fa-filter me-2"></i>Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="content-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="studentsTable" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Photo</th><th>Student ID</th><th>Name</th><th>Department</th>
+                                <th>Year</th><th>Section</th><th>Roll No</th><th>Phone</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD/EDIT STUDENT MODAL -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px; border:none;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="studentModalTitle">Add Student</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="studentForm">
+          <input type="hidden" id="editMode" value="add">
+          <input type="hidden" id="originalStudentId" value="">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Student ID</label>
+              <input type="text" class="form-control" id="f_student_id" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="f_name" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Department</label>
+              <input type="text" class="form-control" id="f_department" list="deptList" required>
+              <datalist id="deptList"></datalist>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Year</label>
+              <select class="form-select" id="f_year" required>
+                <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Section</label>
+              <select class="form-select" id="f_section" required>
+                <option>A</option><option>B</option><option>C</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Roll Number</label>
+              <input type="text" class="form-control" id="f_roll_number">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Phone</label>
+              <input type="text" class="form-control" id="f_phone">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="f_email">
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Photo</label>
+              <input type="file" class="form-control" id="f_photo" accept="image/*">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-gradient" onclick="saveStudent()"><i class="fa-solid fa-floppy-disk me-2"></i>Save Student</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/students.js') }}"></script>
+</body>
+</html>

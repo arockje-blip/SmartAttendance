@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Analytics' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="section-heading">Analytics & Insights</div>
+            <div class="section-subheading">Statistical analysis powered by NumPy — trends, comparisons, and predictions.</div>
+
+            <!-- STAT SUMMARY -->
+            <div class="row g-3 mb-2" id="statCards"></div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-trophy text-warning me-2"></i>Top Performers</h5></div>
+                        <div id="topPerformers"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Needs Attention</h5></div>
+                        <div id="bottomPerformers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-building-columns text-primary me-2"></i>Department Comparison</h5></div>
+                        <canvas id="deptCompareChart" height="220"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-title-row"><h5><i class="fa-solid fa-chart-line text-primary me-2"></i>Attendance Trend Prediction</h5></div>
+                        <canvas id="predictionChart" height="220"></canvas>
+                        <p class="text-secondary small mt-2 mb-0"><i class="fa-solid fa-circle-info me-1"></i>Linear trend projection (NumPy polyfit) based on last 30 days. Not a machine-learning model.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-title-row">
+                    <h5><i class="fa-solid fa-fire text-danger me-2"></i>Attendance Heatmap (Last 30 Days)</h5>
+                    <span class="text-secondary small">Green = present, gray = absent</span>
+                </div>
+                <div id="heatmapContainer" style="overflow-x:auto;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+</body>
+</html>

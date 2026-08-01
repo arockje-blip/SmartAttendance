@@ -1,0 +1,42 @@
+<div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button class="topbar-icon-btn d-lg-none" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/dashboard" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item active">{{ page_title }}</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="topbar-actions">
+        <span class="live-clock" id="liveClock"><i class="fa-regular fa-clock me-1"></i></span>
+        <button class="topbar-icon-btn" id="themeToggleApp" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <div class="dropdown">
+            <button class="topbar-icon-btn" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-bell"></i><span class="notif-dot"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end p-2" style="width:280px;">
+                <li class="px-2 py-1 fw-bold small text-secondary">NOTIFICATIONS</li>
+                <li><a class="dropdown-item small rounded-2" href="#"><i class="fa-solid fa-circle-check text-success me-2"></i>Attendance marked for today</a></li>
+                <li><a class="dropdown-item small rounded-2" href="#"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>5 students below 75% attendance</a></li>
+                <li><a class="dropdown-item small rounded-2" href="#"><i class="fa-solid fa-file-arrow-down text-info me-2"></i>Monthly report ready</a></li>
+            </ul>
+        </div>
+        <div class="dropdown">
+            <div class="d-flex align-items-center gap-2" data-bs-toggle="dropdown" role="button">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#7209b7);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">
+                    {{ session.get('full_name', 'A')[0] | upper }}
+                </div>
+                <div class="d-none d-md-block" style="font-size:13px;">
+                    <div class="fw-semibold">{{ session.get('full_name', session.get('username','Admin')) }}</div>
+                    <div class="text-secondary" style="font-size:11px; text-transform:capitalize;">{{ session.get('role','admin') }}</div>
+                </div>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/settings"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

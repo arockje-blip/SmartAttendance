@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Settings' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="section-heading">Settings</div>
+            <div class="section-subheading">Manage institute branding, appearance, and database backups.</div>
+
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="content-card">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-building text-primary me-2"></i>Institute Profile</h5>
+                        <form id="settingsForm">
+                            <div class="mb-3">
+                                <label class="form-label">Institute Name</label>
+                                <input type="text" class="form-control" id="instituteName" value="{{ settings.institute_name }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Logo</label>
+                                <input type="file" class="form-control" id="logoFile" accept="image/*">
+                                <div class="mt-2">
+                                    <img src="/static/images/{{ settings.logo }}" onerror="this.style.display='none'" style="height:50px; border-radius:8px;">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label d-block">Theme</label>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="theme" id="themeLight" value="light" autocomplete="off">
+                                    <label class="btn btn-outline-secondary" for="themeLight"><i class="fa-solid fa-sun me-2"></i>Light</label>
+                                    <input type="radio" class="btn-check" name="theme" id="themeDark" value="dark" autocomplete="off">
+                                    <label class="btn btn-outline-secondary" for="themeDark"><i class="fa-solid fa-moon me-2"></i>Dark</label>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-gradient" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk me-2"></i>Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="content-card">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-database text-primary me-2"></i>Database Backup & Restore</h5>
+                        <p class="text-secondary small">Download a full backup of your SQLite database, or restore from a previous backup file.</p>
+                        <a href="/api/settings/backup" class="btn btn-outline-secondary w-100 mb-3"><i class="fa-solid fa-download me-2"></i>Download Backup</a>
+
+                        <label class="form-label">Restore from Backup</label>
+                        <input type="file" class="form-control mb-2" id="restoreFile" accept=".db">
+                        <button class="btn btn-outline-danger w-100" onclick="restoreDatabase()"><i class="fa-solid fa-upload me-2"></i>Restore Database</button>
+                    </div>
+
+                    <div class="content-card">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i>System Info</h5>
+                        <table class="table table-sm mb-0">
+                            <tr><td class="text-secondary">Version</td><td class="fw-semibold">1.0.0</td></tr>
+                            <tr><td class="text-secondary">Database</td><td class="fw-semibold">SQLite</td></tr>
+                            <tr><td class="text-secondary">Backend</td><td class="fw-semibold">Flask + Pandas + NumPy</td></tr>
+                            <tr><td class="text-secondary">Logged in as</td><td class="fw-semibold">{{ session.get('username') }} ({{ session.get('role') }})</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+</body>
+</html>

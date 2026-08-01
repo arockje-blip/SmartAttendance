@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Reports' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="section-heading">Reports Center</div>
+            <div class="section-subheading">Generate and export attendance reports powered by Pandas.</div>
+
+            <div class="content-card">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label small">Report Type</label>
+                        <select class="form-select" id="reportType">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                            <option value="student">Student-wise Summary</option>
+                            <option value="department">Department-wise Summary</option>
+                            <option value="late">Late Report</option>
+                            <option value="leave">Leave Report</option>
+                            <option value="holiday">Holiday Report</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Start Date</label>
+                        <input type="date" class="form-control" id="startDate">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">End Date</label>
+                        <input type="date" class="form-control" id="endDate">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Department</label>
+                        <select class="form-select" id="reportDept"><option value="all">All</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-gradient w-100" onclick="generateReport()"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Generate</button>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100" data-bs-toggle="dropdown"><i class="fa-solid fa-download me-2"></i>Export</button>
+                            <ul class="dropdown-menu w-100">
+                                <li><a class="dropdown-item" href="#" onclick="exportReport('csv')"><i class="fa-solid fa-file-csv me-2"></i>CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportReport('excel')"><i class="fa-solid fa-file-excel me-2"></i>Excel</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportReport('pdf')"><i class="fa-solid fa-file-pdf me-2"></i>PDF</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-title-row">
+                    <h5><i class="fa-solid fa-table text-primary me-2"></i>Report Results</h5>
+                    <span class="text-secondary small" id="reportMeta"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="reportTable" style="width:100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+</body>
+</html>

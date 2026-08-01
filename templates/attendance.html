@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance | Smart Attendance System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    {% include '_sidebar.html' with context %}
+    <div class="main-content">
+        {% set page_title = 'Attendance' %}
+        {% include '_topbar.html' with context %}
+
+        <div class="page-content">
+            <div class="section-heading">Mark Attendance</div>
+            <div class="section-subheading">Select a date, filter students, and mark their attendance status.</div>
+
+            <!-- CONTROLS -->
+            <div class="content-card">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-2">
+                        <label class="form-label small">Date</label>
+                        <input type="date" class="form-control" id="attDate" value="{{ today }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Department</label>
+                        <select class="form-select" id="attDept"><option value="all">All</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Year</label>
+                        <select class="form-select" id="attYear"><option value="all">All</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Section</label>
+                        <select class="form-select" id="attSection"><option value="all">All</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small d-block">&nbsp;</label>
+                        <button class="btn btn-outline-secondary w-100" onclick="loadAttendanceGrid()"><i class="fa-solid fa-filter me-2"></i>Load</button>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small d-block">&nbsp;</label>
+                        <button class="btn btn-gradient w-100" onclick="markAllPresent()"><i class="fa-solid fa-check-double me-2"></i>Mark All Present</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BULK ACTIONS -->
+            <div class="content-card">
+                <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="text-secondary small align-self-center">Bulk action for selected:</span>
+                        <button class="status-btn selected-present" onclick="bulkMark('Present')">Present</button>
+                        <button class="status-btn selected-absent" onclick="bulkMark('Absent')">Absent</button>
+                        <button class="status-btn selected-late" onclick="bulkMark('Late')">Late</button>
+                        <button class="status-btn selected-halfday" onclick="bulkMark('Half Day')">Half Day</button>
+                        <button class="status-btn selected-holiday" onclick="bulkMark('Holiday')">Holiday</button>
+                        <button class="status-btn selected-leave" onclick="bulkMark('Leave')">Leave</button>
+                    </div>
+                    <div id="gridSummary" class="text-secondary small"></div>
+                </div>
+            </div>
+
+            <!-- ATTENDANCE GRID -->
+            <div class="content-card">
+                <div class="table-responsive">
+                    <table class="table align-middle" id="attendanceTable" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th>Photo</th><th>Student ID</th><th>Name</th><th>Dept / Year / Sec</th>
+                                <th>Current Status</th><th>Mark Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceBody">
+                            <tr><td colspan="7" class="text-center text-secondary py-4">Select filters and click Load</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.13.11/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+</body>
+</html>

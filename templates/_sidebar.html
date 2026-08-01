@@ -1,0 +1,31 @@
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-user-check"></i></div>
+        <div class="brand-text">{{ settings.institute_name if settings else 'Smart Attendance' }}
+            <small>Attendance Management</small>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-link {{ 'active' if active=='dashboard' else '' }}">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+        <a href="/students" class="nav-link {{ 'active' if active=='students' else '' }}">
+            <i class="fa-solid fa-user-graduate"></i> Students
+        </a>
+        <a href="/attendance" class="nav-link {{ 'active' if active=='attendance' else '' }}">
+            <i class="fa-solid fa-clipboard-check"></i> Attendance
+        </a>
+        <a href="/reports" class="nav-link {{ 'active' if active=='reports' else '' }}">
+            <i class="fa-solid fa-file-lines"></i> Reports
+        </a>
+        <a href="/analytics" class="nav-link {{ 'active' if active=='analytics' else '' }}">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+        <a href="/settings" class="nav-link {{ 'active' if active=='settings' else '' }}">
+            <i class="fa-solid fa-gear"></i> Settings
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        &copy; 2026 Smart Attendance System<br>v1.0.0 Production
+    </div>
+</div>
